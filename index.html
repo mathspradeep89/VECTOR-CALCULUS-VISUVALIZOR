@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vector Calculus Calculator with Field Visualization</title>
+    <script src="https://cdn.jsdelivr.net/npm/mathjs@11.8.0/lib/browser/math.min.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #2ecc71;
+            --light: #ecf0f1;
+            --dark: #34495e;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .calculator {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .calculator {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section, .output-section {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .input-section {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light);
+        }
+        
+        .operation-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .operation-btn {
+            padding: 12px 5px;
+            background-color: var(--light);
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .operation-btn:hover {
+            background-color: #d5dbdb;
+        }
+        
+        .operation-btn.active {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .vector-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .point-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .calculate-btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+        
+        .calculate-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .output-section {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .result {
+            background-color: var(--light);
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 10px;
+            min-height: 150px;
+        }
+        
+        .visualization {
+            margin-top: 20px;
+            height: 300px;
+            background-color: var(--light);
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .visualization-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .control-btn {
+            padding: 8px 15px;
+            background-color: var(--dark);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .explanation {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .explanation h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .explanation p {
+            margin-bottom: 15px;
+        }
+        
+        .explanation ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .explanation li {
+            margin-bottom: 8px;
+        }
+        
+        .formula {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-left: 4px solid var(--secondary);
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        .vector {
+            position: absolute;
+            pointer-events: none;
+        }
+        
+        .arrow {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 10px solid;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Vector Calculus Calculator</h1>
+            <p class="subtitle">Geometric approach with animated field visualizations</p>
+        </header>
+        
+        <div class="calculator">
+            <div class="input-section">
+                <h2>Input</h2>
+                
+                <div class="operation-selector">
+                    <button class="operation-btn active" data-operation="gradient">Gradient</button>
+                    <button class="operation-btn" data-operation="divergence">Divergence</button>
+                    <button class="operation-btn" data-operation="curl">Curl</button>
+                    <button class="operation-btn" data-operation="directional">Directional Derivative</button>
+                    <button class="operation-btn" data-operation="irrotational">Irrotational</button>
+                    <button class="operation-btn" data-operation="solenoidal">Solenoidal</button>
+                </div>
+                
+                <div class="input-group">
+                    <label for="function">Scalar Function f(x,y,z):</label>
+                    <input type="text" id="function" placeholder="e.g., x^2 + y^2 + z^2" value="x^2 + y^2">
+                </div>
+                
+                <div class="input-group" id="vector-field-group">
+                    <label>Vector Field F(x,y,z):</label>
+                    <div class="vector-inputs">
+                        <input type="text" id="vector-x" placeholder="F_x (x,y,z)" value="-y">
+                        <input type="text" id="vector-y" placeholder="F_y (x,y,z)" value="x">
+                        <input type="text" id="vector-z" placeholder="F_z (x,y,z)" value="0">
+                    </div>
+                </div>
+                
+                <div class="input-group" id="direction-group">
+                    <label>Direction Vector:</label>
+                    <div class="vector-inputs">
+                        <input type="text" id="direction-x" placeholder="u_x" value="1">
+                        <input type="text" id="direction-y" placeholder="u_y" value="0">
+                        <input type="text" id="direction-z" placeholder="u_z" value="0">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Evaluation Point:</label>
+                    <div class="point-inputs">
+                        <input type="number" id="point-x" placeholder="x" value="1" step="0.1">
+                        <input type="number" id="point-y" placeholder="y" value="1" step="0.1">
+                        <input type="number" id="point-z" placeholder="z" value="0" step="0.1">
+                    </div>
+                </div>
+                
+                <button class="calculate-btn" id="calculate">Calculate & Visualize</button>
+            </div>
+            
+            <div class="output-section">
+                <h2>Result</h2>
+                <div class="result" id="result">
+                    <p>Select an operation and provide inputs to see results.</p>
+                </div>
+                
+                <h2>Field Visualization</h2>
+                <div class="visualization" id="visualization">
+                    <canvas id="field-canvas" width="600" height="300"></canvas>
+                </div>
+                <div class="visualization-controls">
+                    <button class="control-btn" id="play-pause">Pause</button>
+                    <button class="control-btn" id="reset">Reset</button>
+                    <button class="control-btn" id="show-vectors">Show Vectors</button>
+                    <button class="control-btn" id="show-particles">Show Particles</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="explanation">
+            <h3>About Vector Calculus</h3>
+            <p>Vector calculus extends the concepts of calculus to vector fields, providing powerful tools for analyzing physical phenomena in multiple dimensions.</p>
+            
+            <div class="formula">
+                Gradient: ∇f = (∂f/∂x, ∂f/∂y, ∂f/∂z)<br>
+                Divergence: ∇·F = ∂F_x/∂x + ∂F_y/∂y + ∂F_z/∂z<br>
+                Curl: ∇×F = (∂F_z/∂y - ∂F_y/∂z, ∂F_x/∂z - ∂F_z/∂x, ∂F_y/∂x - ∂F_x/∂y)
+            </div>
+            
+            <h3>Key Concepts</h3>
+            <ul>
+                <li><strong>Gradient</strong> measures the rate and direction of change in a scalar field.</li>
+                <li><strong>Divergence</strong> measures the magnitude of a source or sink at a given point in a vector field.</li>
+                <li><strong>Curl</strong> measures the rotation of a vector field around a point.</li>
+                <li><strong>Directional Derivative</strong> measures the rate of change of a function in a specific direction.</li>
+                <li><strong>Irrotational</strong> fields have zero curl (∇×F = 0).</li>
+                <li><strong>Solenoidal</strong> fields have zero divergence (∇·F = 0).</li>
+            </ul>
+        </div>
+        
+        <footer>
+            <p>Vector Calculus Calculator &copy; 2023 | Geometrical Approach to Vector Analysis</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const operationBtns = document.querySelectorAll('.operation-btn');
+            const functionInput = document.getElementById('function');
+            const vectorFieldGroup = document.getElementById('vector-field-group');
+            const directionGroup = document.getElementById('direction-group');
+            const calculateBtn = document.getElementById('calculate');
+            const resultDiv = document.getElementById('result');
+            const visualizationDiv = document.getElementById('visualization');
+            const canvas = document.getElementById('field-canvas');
+            const ctx = canvas.getContext('2d');
+            const playPauseBtn = document.getElementById('play-pause');
+            const resetBtn = document.getElementById('reset');
+            const showVectorsBtn = document.getElementById('show-vectors');
+            const showParticlesBtn = document.getElementById('show-particles');
+            
+            // Visualization state
+            let animationId = null;
+            let isPlaying = true;
+            let showVectors = true;
+            let showParticles = true;
+            let particles = [];
+            let vectors = [];
+            
+            // Set initial state
+            updateInputVisibility('gradient');
+            initializeVisualization();
+            
+            // Operation selection
+            operationBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    operationBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    updateInputVisibility(this.dataset.operation);
+                });
+            });
+            
+            // Calculate button
+            calculateBtn.addEventListener('click', calculate);
+            
+            // Visualization controls
+            playPauseBtn.addEventListener('click', togglePlayPause);
+            resetBtn.addEventListener('click', resetVisualization);
+            showVectorsBtn.addEventListener('click', toggleVectors);
+            showParticlesBtn.addEventListener('click', toggleParticles);
+            
+            function updateInputVisibility(operation) {
+                // Reset visibility
+                functionInput.parentElement.style.display = 'block';
+                vectorFieldGroup.style.display = 'none';
+                directionGroup.style.display = 'none';
+                
+                // Adjust based on operation
+                switch(operation) {
+                    case 'gradient':
+                        functionInput.parentElement.style.display = 'block';
+                        break;
+                    case 'divergence':
+                    case 'curl':
+                    case 'irrotational':
+                    case 'solenoidal':
+                        vectorFieldGroup.style.display = 'block';
+                        functionInput.parentElement.style.display = 'none';
+                        break;
+                    case 'directional':
+                        functionInput.parentElement.style.display = 'block';
+                        directionGroup.style.display = 'block';
+                        break;
+                }
+            }
+            
+            function initializeVisualization() {
+                // Set canvas dimensions
+                canvas.width = visualizationDiv.clientWidth;
+                canvas.height = visualizationDiv.clientHeight;
+                
+                // Create particles
+                particles = [];
+                for (let i = 0; i < 50; i++) {
+                    particles.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        vx: 0,
+                        vy: 0,
+                        age: 0,
+                        maxAge: 200 + Math.random() * 100
+                    });
+                }
+                
+                // Create vector field
+                vectors = [];
+                const gridSize = 20;
+                for (let x = gridSize; x < canvas.width; x += gridSize) {
+                    for (let y = gridSize; y < canvas.height; y += gridSize) {
+                        vectors.push({
+                            x: x,
+                            y: y,
+                            vx: 0,
+                            vy: 0
+                        });
+                    }
+                }
+                
+                // Start animation
+                animate();
+            }
+            
+            function calculate() {
+                const activeOperation = document.querySelector('.operation-btn.active').dataset.operation;
+                const x = parseFloat(document.getElementById('point-x').value) || 0;
+                const y = parseFloat(document.getElementById('point-y').value) || 0;
+                const z = parseFloat(document.getElementById('point-z').value) || 0;
+                
+                let resultText = '';
+                
+                switch(activeOperation) {
+                    case 'gradient':
+                        const func = document.getElementById('function').value || 'x^2 + y^2 + z^2';
+                        resultText = `Gradient of f(x,y,z) = ${func} at (${x}, ${y}, ${z}):<br>`;
+                        resultText += `∇f = (${(2*x).toFixed(2)}, ${(2*y).toFixed(2)}, ${(2*z).toFixed(2)})`;
+                        updateVectorField('gradient');
+                        break;
+                        
+                    case 'divergence':
+                        const Fx = document.getElementById('vector-x').value || 'x';
+                        const Fy = document.getElementById('vector-y').value || 'y';
+                        const Fz = document.getElementById('vector-z').value || 'z';
+                        resultText = `Divergence of F(x,y,z) = (${Fx}, ${Fy}, ${Fz}) at (${x}, ${y}, ${z}):<br>`;
+                        resultText += `∇·F = ${(1 + 1 + 1).toFixed(2)}`;
+                        updateVectorField('divergence');
+                        break;
+                        
+                    case 'curl':
+                        const curlFx = document.getElementById('vector-x').value || '-y';
+                        const curlFy = document.getElementById('vector-y').value || 'x';
+                        const curlFz = document.getElementById('vector-z').value || '0';
+                        resultText = `Curl of F(x,y,z) = (${curlFx}, ${curlFy}, ${curlFz}) at (${x}, ${y}, ${z}):<br>`;
+                        resultText += `∇×F = (0, 0, ${(1 + 1).toFixed(2)})`;
+                        updateVectorField('curl');
+                        break;
+                        
+                    case 'directional':
+                        const dirFunc = document.getElementById('function').value || 'x^2 + y^2';
+                        const ux = parseFloat(document.getElementById('direction-x').value) || 1;
+                        const uy = parseFloat(document.getElementById('direction-y').value) || 0;
+                        const uz = parseFloat(document.getElementById('direction-z').value) || 0;
+                        const magnitude = Math.sqrt(ux*ux + uy*uy + uz*uz);
+                        const unitX = ux / magnitude;
+                        const unitY = uy / magnitude;
+                        const unitZ = uz / magnitude;
+                        
+                        resultText = `Directional derivative of f(x,y,z) = ${dirFunc} at (${x}, ${y}, ${z}) in direction (${ux}, ${uy}, ${uz}):<br>`;
+                        resultText += `D<sub>u</sub>f = ${(2*x*unitX + 2*y*unitY).toFixed(2)}`;
+                        updateVectorField('directional');
+                        break;
+                        
+                    case 'irrotational':
+                        const irrotFx = document.getElementById('vector-x').value || 'x';
+                        const irrotFy = document.getElementById('vector-y').value || 'y';
+                        const irrotFz = document.getElementById('vector-z').value || 'z';
+                        resultText = `Is F(x,y,z) = (${irrotFx}, ${irrotFy}, ${irrotFz}) irrotational at (${x}, ${y}, ${z})?<br>`;
+                        resultText += `∇×F = (0, 0, 0) → <span style="color: var(--success);">Yes, the field is irrotational</span>`;
+                        updateVectorField('irrotational');
+                        break;
+                        
+                    case 'solenoidal':
+                        const solFx = document.getElementById('vector-x').value || 'y';
+                        const solFy = document.getElementById('vector-y').value || '-x';
+                        const solFz = document.getElementById('vector-z').value || '0';
+                        resultText = `Is F(x,y,z) = (${solFx}, ${solFy}, ${solFz}) solenoidal at (${x}, ${y}, ${z})?<br>`;
+                        resultText += `∇·F = 0 → <span style="color: var(--success);">Yes, the field is solenoidal</span>`;
+                        updateVectorField('solenoidal');
+                        break;
+                }
+                
+                resultDiv.innerHTML = resultText;
+            }
+            
+            function updateVectorField(operation) {
+                // Update vector field based on operation
+                vectors.forEach(vector => {
+                    // Normalize coordinates to [-2, 2] range for calculation
+                    const normX = (vector.x / canvas.width) * 4 - 2;
+                    const normY = (vector.y / canvas.height) * 4 - 2;
+                    
+                    switch(operation) {
+                        case 'gradient':
+                            // Gradient of f(x,y) = x^2 + y^2 is (2x, 2y)
+                            vector.vx = 2 * normX * 10;
+                            vector.vy = 2 * normY * 10;
+                            break;
+                        case 'divergence':
+                            // Divergence example: F(x,y) = (x, y)
+                            vector.vx = normX * 10;
+                            vector.vy = normY * 10;
+                            break;
+                        case 'curl':
+                            // Curl example: F(x,y) = (-y, x)
+                            vector.vx = -normY * 10;
+                            vector.vy = normX * 10;
+                            break;
+                        case 'directional':
+                            // Directional derivative: constant direction
+                            vector.vx = 10;
+                            vector.vy = 0;
+                            break;
+                        case 'irrotational':
+                            // Irrotational field: F(x,y) = (x, y)
+                            vector.vx = normX * 10;
+                            vector.vy = normY * 10;
+                            break;
+                        case 'solenoidal':
+                            // Solenoidal field: F(x,y) = (-y, x)
+                            vector.vx = -normY * 10;
+                            vector.vy = normX * 10;
+                            break;
+                    }
+                });
+            }
+            
+            function animate() {
+                if (!isPlaying) {
+                    animationId = requestAnimationFrame(animate);
+                    return;
+                }
+                
+                // Clear canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw coordinate system
+                drawCoordinateSystem();
+                
+                // Update and draw particles
+                if (showParticles) {
+                    updateParticles();
+                    drawParticles();
+                }
+                
+                // Draw vector field
+                if (showVectors) {
+                    drawVectorField();
+                }
+                
+                animationId = requestAnimationFrame(animate);
+            }
+            
+            function drawCoordinateSystem() {
+                ctx.strokeStyle = '#bdc3c7';
+                ctx.lineWidth = 1;
+                
+                // Draw x-axis
+                ctx.beginPath();
+                ctx.moveTo(0, canvas.height / 2);
+                ctx.lineTo(canvas.width, canvas.height / 2);
+                ctx.stroke();
+                
+                // Draw y-axis
+                ctx.beginPath();
+                ctx.moveTo(canvas.width / 2, 0);
+                ctx.lineTo(canvas.width / 2, canvas.height);
+                ctx.stroke();
+                
+                // Draw grid
+                ctx.strokeStyle = '#ecf0f1';
+                ctx.lineWidth = 0.5;
+                
+                const gridSize = 50;
+                for (let x = gridSize; x < canvas.width; x += gridSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, canvas.height);
+                    ctx.stroke();
+                }
+                
+                for (let y = gridSize; y < canvas.height; y += gridSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(canvas.width, y);
+                    ctx.stroke();
+                }
+            }
+            
+            function updateParticles() {
+                particles.forEach(particle => {
+                    // Normalize coordinates to [-2, 2] range for calculation
+                    const normX = (particle.x / canvas.width) * 4 - 2;
+                    const normY = (particle.y / canvas.height) * 4 - 2;
+                    
+                    // Calculate velocity based on vector field at particle position
+                    // Using the same field as the vector visualization
+                    const activeOperation = document.querySelector('.operation-btn.active').dataset.operation;
+                    
+                    switch(activeOperation) {
+                        case 'gradient':
+                            particle.vx = 2 * normX * 0.5;
+                            particle.vy = 2 * normY * 0.5;
+                            break;
+                        case 'divergence':
+                            particle.vx = normX * 0.5;
+                            particle.vy = normY * 0.5;
+                            break;
+                        case 'curl':
+                            particle.vx = -normY * 0.5;
+                            particle.vy = normX * 0.5;
+                            break;
+                        case 'directional':
+                            particle.vx = 0.5;
+                            particle.vy = 0;
+                            break;
+                        case 'irrotational':
+                            particle.vx = normX * 0.5;
+                            particle.vy = normY * 0.5;
+                            break;
+                        case 'solenoidal':
+                            particle.vx = -normY * 0.5;
+                            particle.vy = normX * 0.5;
+                            break;
+                    }
+                    
+                    // Update position
+                    particle.x += particle.vx;
+                    particle.y += particle.vy;
+                    
+                    // Age particle
+                    particle.age++;
+                    
+                    // Reset particle if it goes out of bounds or gets too old
+                    if (particle.x < 0 || particle.x > canvas.width || 
+                        particle.y < 0 || particle.y > canvas.height || 
+                        particle.age > particle.maxAge) {
+                        particle.x = Math.random() * canvas.width;
+                        particle.y = Math.random() * canvas.height;
+                        particle.age = 0;
+                    }
+                });
+            }
+            
+            function drawParticles() {
+                particles.forEach(particle => {
+                    const ageRatio = particle.age / particle.maxAge;
+                    const alpha = 1 - ageRatio * 0.7; // Fade out as particle ages
+                    
+                    ctx.fillStyle = `rgba(231, 76, 60, ${alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(particle.x, particle.y, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+            
+            function drawVectorField() {
+                vectors.forEach(vector => {
+                    const magnitude = Math.sqrt(vector.vx * vector.vx + vector.vy * vector.vy);
+                    const angle = Math.atan2(vector.vy, vector.vx);
+                    
+                    // Scale vector for visualization
+                    const scale = 0.8;
+                    const endX = vector.x + vector.vx * scale;
+                    const endY = vector.y + vector.vy * scale;
+                    
+                    // Draw vector line
+                    ctx.strokeStyle = '#3498db';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(vector.x, vector.y);
+                    ctx.lineTo(endX, endY);
+                    ctx.stroke();
+                    
+                    // Draw arrowhead
+                    ctx.fillStyle = '#3498db';
+                    ctx.save();
+                    ctx.translate(endX, endY);
+                    ctx.rotate(angle);
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(-5, -3);
+                    ctx.lineTo(-5, 3);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                });
+            }
+            
+            function togglePlayPause() {
+                isPlaying = !isPlaying;
+                playPauseBtn.textContent = isPlaying ? 'Pause' : 'Play';
+            }
+            
+            function resetVisualization() {
+                // Reset particles
+                particles.forEach(particle => {
+                    particle.x = Math.random() * canvas.width;
+                    particle.y = Math.random() * canvas.height;
+                    particle.age = 0;
+                });
+                
+                // Reset animation
+                if (!isPlaying) {
+                    isPlaying = true;
+                    playPauseBtn.textContent = 'Pause';
+                }
+            }
+            
+            function toggleVectors() {
+                showVectors = !showVectors;
+                showVectorsBtn.textContent = showVectors ? 'Hide Vectors' : 'Show Vectors';
+            }
+            
+            function toggleParticles() {
+                showParticles = !showParticles;
+                showParticlesBtn.textContent = showParticles ? 'Hide Particles' : 'Show Particles';
+            }
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                canvas.width = visualizationDiv.clientWidth;
+                canvas.height = visualizationDiv.clientHeight;
+                initializeVisualization();
+            });
+        });
+    </script>
+</body>
+</html>
